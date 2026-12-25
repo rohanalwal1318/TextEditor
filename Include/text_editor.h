@@ -30,4 +30,7 @@ void printEditor(const TextEditor *te);
 /* Free the entire Editor pointed to by te */
 void freeEditor(TextEditor *te);
 
+/* Insert the text str at the cursor position, start, middle or at the end */
+int insertText(TextEditor *te, char *str);
+
 #endif

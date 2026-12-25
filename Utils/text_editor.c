@@ -75,3 +75,37 @@ void freeEditor(TextEditor *te){
   te->cursor = te->head = te->tail = NULL;
 
 }
+
+
+int insertText(TextEditor *te, char *str){
+
+  /* require variables */
+  int pos = te->cursorPos;
+  Node *line = te->cursor;
+  int len = strlen(line->text);
+  int addLen = strlen(str);
+
+  /* Make the required space to add the str, using realloc */
+  char *grown = realloc(line->text, len + addLen + 1); /* +1 for '\0' character */
+  if(!grown){
+    printf("Failed to reallocate!!\n");
+    return 0;
+  }
+
+  line->text = grown;
+
+  /* Move the text to the extreme right from the cursor pos upto null character */
+  memmove(line->text + pos + addLen, line->text + pos, len-pos+1);
+
+  // Used memmove because the source and the destination might overlap, whereas strcpy and memcpy don't allow, can corrupt the data
+
+  /* Copy the str at willing location */
+  memcpy(line->text + pos, str, addLen);
+
+  /**/
+  te->cursorPos += addLen;
+
+  /* Done */
+  return 1;
+
+}
