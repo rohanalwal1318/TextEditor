@@ -140,3 +140,55 @@ int insertNewLine(TextEditor *te){
   return 1;
 
 }
+
+
+/* Fixes the column to stay within the current lines range */
+void fixCol(TextEditor *te){
+
+  int len = strlen(te->cursor->text);
+
+  if(te->cursorPos > len){
+    te->cursorPos = len;
+  }
+
+}
+
+/* Simple movements of the cursor with respect to taking care of boundaries */
+
+void moveRight(TextEditor *te){
+
+  if(te->cursorPos < (int)strlen(te->cursor->text))
+    te->cursorPos++;
+
+}
+
+void moveLeft(TextEditor *te){
+  
+  if(te->cursorPos > 0)
+    te->cursorPos--;
+
+}
+
+void moveDown(TextEditor *te){
+
+  if(te->cursor->next == NULL) return; /* Already at the bottom */
+
+  te->cursor = te->cursor->next;
+
+  te->cursorLine++;
+
+  fixCol(te);
+
+}
+
+void moveUp(TextEditor *te){
+
+  if(te->cursor->prev == NULL) return; /* Already at the top */
+
+  te->cursor = te->cursor->prev;
+
+  te->cursorLine--;
+
+  fixCol(te);
+
+}

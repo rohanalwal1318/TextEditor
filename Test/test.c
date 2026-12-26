@@ -33,30 +33,60 @@ int main(){
   // insertText(&te, "!");
   // printEditor(&te);
 
-  /* New line in the middle */
-  insertText(&te, "HelloWorld");
-  te.cursorPos = 5;
+
+  /** New Line test */
+
+  // /* New line in the middle */
+  // insertText(&te, "HelloWorld");
+  // te.cursorPos = 5;
+  // insertNewLine(&te);
+  // printEditor(&te);
+
+  // /* New line at the end of the line */
+  // te.cursorPos = strlen(te.cursor->text);
+  // insertNewLine(&te);
+  // printEditor(&te);
+
+  // /* New line at the start */
+  // te.cursor = te.head;
+  // te.cursorLine = 1;
+  // te.cursorPos = 0;
+  // insertNewLine(&te);
+  // printEditor(&te);
+
+  // /* verify the links */
+  // for(Node *node = te.tail; node; node = node->prev){
+  //   printf("[%s] ", node->text);
+  // }
+
+  // puts("");
+
+
+
+  /** Cursor Movement test */
+
+  insertText(&te, "Hello");
   insertNewLine(&te);
+  insertText(&te, "Hi");
+
+  /* 1. Move up */
+  moveUp(&te);
   printEditor(&te);
 
-  /* New line at the end of the line */
-  te.cursorPos = strlen(te.cursor->text);
-  insertNewLine(&te);
+  /* Test right */
+  for(int i=0; i<4; i++) moveRight(&te);
   printEditor(&te);
 
-  /* New line at the start */
-  te.cursor = te.head;
-  te.cursorLine = 1;
-  te.cursorPos = 0;
-  insertNewLine(&te);
+  /* Test down 2 times */
+  moveDown(&te);
+  moveDown(&te);
   printEditor(&te);
 
-  /* verify the links */
-  for(Node *node = te.tail; node; node = node->prev){
-    printf("[%s] ", node->text);
-  }
-
-  puts("");
+  /* Test left and up combinely */
+  for(int i=0; i<3; i++) moveLeft(&te);
+  moveUp(&te);
+  moveUp(&te);
+  printEditor(&te);
 
   freeEditor(&te);
 

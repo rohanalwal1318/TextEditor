@@ -36,4 +36,13 @@ int insertText(TextEditor *te, char *str);
 /* Breaks the text after the cursor pos into a brand new line, creates a link */
 int insertNewLine(TextEditor *te);
 
+
+// Cursor Movements
+
+void moveRight(TextEditor *te);
+void moveLeft(TextEditor *te);
+void moveUp(TextEditor *te);
+void moveDown(TextEditor *te);
+void fixCol(TextEditor *te);
+
 #endif
