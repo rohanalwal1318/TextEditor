@@ -33,4 +33,7 @@ void freeEditor(TextEditor *te);
 /* Insert the text str at the cursor position, start, middle or at the end */
 int insertText(TextEditor *te, char *str);
 
+/* Breaks the text after the cursor pos into a brand new line, creates a link */
+int insertNewLine(TextEditor *te);
+
 #endif

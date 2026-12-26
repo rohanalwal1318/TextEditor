@@ -102,8 +102,39 @@ int insertText(TextEditor *te, char *str){
   /* Copy the str at willing location */
   memcpy(line->text + pos, str, addLen);
 
-  /**/
+  /* Move the cursor */
   te->cursorPos += addLen;
+
+  /* Done */
+  return 1;
+
+}
+
+int insertNewLine(TextEditor *te){
+
+  Node *line = te->cursor;
+
+  /* New node gets the text after the cursor position */
+  Node *node = createNode(line->text + te->cursorPos);
+
+  /* Break the text from the current line */
+  line->text[te->cursorPos] = '\0';
+
+  /* make the link */
+  node->prev = line;
+  node->next = line->next;
+
+  if(line->next){
+    line->next->prev = node;
+  }
+  else te->tail = node; /* It is the new last node */
+
+  line->next = node;
+
+  /* move the cursor to the new line */
+  te->cursorLine++;
+  te->cursorPos = 0;
+  te->cursor = node;
 
   /* Done */
   return 1;
