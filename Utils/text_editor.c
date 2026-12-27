@@ -241,3 +241,65 @@ void deleteLine(TextEditor *te){
   free(line);
 
 }
+
+int handleCommand(TextEditor *te, const char *cmd){
+
+  int n;
+  char extra;
+
+  if(strncmp(cmd, "insert ", 7) == 0){
+    if(!insertText(te, cmd+7))
+      printf("Out of memory!!\n");
+  }
+
+  else if(strcmp(cmd, "newline") == 0){
+    if(!insertNewLine(te))
+      printf("Out of memory!!\n");
+  }
+
+  else if(strncmp(cmd, "delete ", 7) == 0){
+    if(sscanf(cmd+7, "%d %c", &n, &extra) != 1)
+      printf("Usage: Delete <num>\n");
+    else if(!deleteCharacters(te, n))
+      printf("Cannot delete %d. Characters before cursor: %d\n", n, te->cursorPos);
+  }
+
+  else if(strcmp(cmd, "deleteline") == 0){
+    deleteLine(te);
+  }
+
+  else if(!strcmp(cmd, "left")){
+    moveLeft(te);
+  }
+
+  else if(!strcmp(cmd, "right")){
+    moveRight(te);
+  }
+
+  else if(!strcmp(cmd, "up")){
+    moveUp(te);
+  }
+
+  else if(!strcmp(cmd, "down")){
+    moveDown(te);
+  }
+
+  else if(!strcmp(cmd, "print")){
+    printEditor(te);
+  }
+
+  else if(!strcmp(cmd, "help")){
+    printMenu();
+  }
+
+  else if(!strcmp(cmd, "exit")){
+    return 0;
+  }
+
+  else{
+    printf("Unknown command. Try 'help'.\n");
+  }
+
+  return 1;
+
+}

@@ -52,4 +52,7 @@ int deleteCharacters(TextEditor *te, int count);
 /* Delte the cursor's line */
 void deleteLine(TextEditor *te);
 
+/* Reroute the commands, Returns 0 to quit and 1 to continue */
+int handleCommand(TextEditor *te, const char *cmd);
+
 #endif
