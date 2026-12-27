@@ -45,4 +45,11 @@ void moveUp(TextEditor *te);
 void moveDown(TextEditor *te);
 void fixCol(TextEditor *te);
 
+
+/* Delete the count number of characters from the cursor line, returns 0 if it can't delete the specified count characters, 1 on success */
+int deleteCharacters(TextEditor *te, int count);
+
+/* Delte the cursor's line */
+void deleteLine(TextEditor *te);
+
 #endif

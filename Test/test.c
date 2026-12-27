@@ -65,27 +65,41 @@ int main(){
 
   /** Cursor Movement test */
 
+  // insertText(&te, "Hello");
+  // insertNewLine(&te);
+  // insertText(&te, "Hi");
+
+  // /* 1. Move up */
+  // moveUp(&te);
+  // printEditor(&te);
+
+  // /* Test right */
+  // for(int i=0; i<4; i++) moveRight(&te);
+  // printEditor(&te);
+
+  // /* Test down 2 times */
+  // moveDown(&te);
+  // moveDown(&te);
+  // printEditor(&te);
+
+  // /* Test left and up combinely */
+  // for(int i=0; i<3; i++) moveLeft(&te);
+  // moveUp(&te);
+  // moveUp(&te);
+  // printEditor(&te);
+
+
+  /** Delete characters and Delete Line test */
+
   insertText(&te, "Hello");
   insertNewLine(&te);
-  insertText(&te, "Hi");
-
-  /* 1. Move up */
-  moveUp(&te);
+  insertText(&te, "Programming is fun");
   printEditor(&te);
 
-  /* Test right */
-  for(int i=0; i<4; i++) moveRight(&te);
+  deleteCharacters(&te, 6);
   printEditor(&te);
 
-  /* Test down 2 times */
-  moveDown(&te);
-  moveDown(&te);
-  printEditor(&te);
-
-  /* Test left and up combinely */
-  for(int i=0; i<3; i++) moveLeft(&te);
-  moveUp(&te);
-  moveUp(&te);
+  deleteLine(&te);
   printEditor(&te);
 
   freeEditor(&te);

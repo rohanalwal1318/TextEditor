@@ -192,3 +192,52 @@ void moveUp(TextEditor *te){
   fixCol(te);
 
 }
+
+int deleteCharacters(TextEditor *te, int count){
+
+  if(count < 0 || count > te->cursorPos) return 0; /* Not enough text to delete */
+
+  char *text = te->cursor->text;
+
+  /* Shift the right part to the left includinig '\0' */
+  memmove(text + te->cursorPos - count, text + te->cursorPos, strlen(text + te->cursorPos) + 1);
+
+  /* Move the cursor back */
+  te->cursorPos -= count;
+
+  return 1;
+
+}
+
+void deleteLine(TextEditor *te){
+
+  Node *line = te->cursor;
+  te->cursorPos = 0;
+
+  if(line->prev == NULL && line->next == NULL){
+    line->text[0] = '\0';
+    return;
+  }
+
+  /* unlink the line from the above */
+  if(line->prev) line->prev->next = line->next;
+  else te->head = line->next;
+  
+  /* Unlink the line from the below */
+  if(line->next) line->next->prev = line->prev;
+  else te->tail = line->prev;
+
+  /* Move to the next line or up if this was the last */
+  if(line->next){
+    te->cursor = line->next;
+  }
+  else{
+    te->cursor = line->prev;
+    te->cursorLine--;
+  }
+
+  /* Done */
+  free(line->text);
+  free(line);
+
+}
