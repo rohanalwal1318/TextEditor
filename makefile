@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c11
 
-SRC = Test/test.c Utils/text_editor.c
+SRC = Src/main.c Utils/text_editor.c Utils/undo.c
 
 OBJ = $(SRC:.c=.o)
 

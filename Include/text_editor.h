@@ -1,6 +1,7 @@
 #ifndef TEXT_H
 #define TEXT_H
 
+#include "undo.h"
 
 /* A double linked list to store line by line in each individual node */
 typedef struct Node{
@@ -31,7 +32,7 @@ void printEditor(const TextEditor *te);
 void freeEditor(TextEditor *te);
 
 /* Insert the text str at the cursor position, start, middle or at the end */
-int insertText(TextEditor *te, char *str);
+int insertText(TextEditor *te, const char *str);
 
 /* Breaks the text after the cursor pos into a brand new line, creates a link */
 int insertNewLine(TextEditor *te);
@@ -53,6 +54,10 @@ int deleteCharacters(TextEditor *te, int count);
 void deleteLine(TextEditor *te);
 
 /* Reroute the commands, Returns 0 to quit and 1 to continue */
-int handleCommand(TextEditor *te, const char *cmd);
+int handleCommand(TextEditor *te, History *h, const char *cmd);
+
+int joinNextLine(TextEditor *ed);
+
+void printMenu(void);
 
 #endif
