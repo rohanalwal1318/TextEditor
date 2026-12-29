@@ -1,11 +1,13 @@
 #include <stdio.h>
 #include "text_editor.h"
+#include "undo.h"
 #include <string.h>
 
 int main(void)
 {
   TextEditor te;
   char cmd[256];
+  History history = {0};
 
   if (!initEditor(&te))
   {
@@ -32,10 +34,11 @@ int main(void)
     }
     cmd[strcspn(cmd, "\r\n")] = '\0'; // remove the Enter
 
-    if (!handleCommand(&te, cmd))
+    if (!handleCommand(&te, &history, cmd))
       break;
   }
 
+  freeHistory(&history);
   freeEditor(&te);
   return 0;
 }

@@ -1,7 +1,8 @@
 #ifndef TEXT_H
 #define TEXT_H
 
-#include "undo.h"
+/* Full definition is in undo.h */
+typedef struct History History;
 
 /* A double linked list to store line by line in each individual node */
 typedef struct Node{
@@ -59,5 +60,17 @@ int handleCommand(TextEditor *te, History *h, const char *cmd);
 int joinNextLine(TextEditor *ed);
 
 void printMenu(void);
+
+/* Copy the cursor's line to the clipboard, returns 1 on success */
+int copyLine(const TextEditor *te);
+
+/* Insert the clipboard at the cursor position, returns 0 if empty or out of memory */
+int pasteText(TextEditor *te, History *h);
+
+/* Print every match of word, returns the number of matches */
+int findText(const TextEditor *te, const char *word);
+
+/* Replace every match, returns the number replaced or -1 on failure */
+int replaceText(TextEditor *te, History *h, const char *oldText, const char *newText);
 
 #endif

@@ -4,6 +4,9 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Holds the copied line */
+static char *clipboard = NULL;
+
 Node *createNode(const char *text)
 {
 
@@ -77,6 +80,9 @@ void freeEditor(TextEditor *te)
   }
 
   te->cursor = te->head = te->tail = NULL;
+
+  free(clipboard);
+  clipboard = NULL;
 }
 
 int insertText(TextEditor *te, const char *str)
@@ -257,7 +263,7 @@ void deleteLine(TextEditor *te)
   free(line);
 }
 
-int handleCommand(TextEditor *te, const char *cmd)
+int handleCommand(TextEditor *te, History *h, const char *cmd)
 {
 
   int n;
@@ -265,13 +271,13 @@ int handleCommand(TextEditor *te, const char *cmd)
 
   if (strncmp(cmd, "insert ", 7) == 0)
   {
-    if (!insertText(te, cmd + 7))
+    if (!doInsert(te, h, cmd + 7))
       printf("Out of memory!!\n");
   }
 
   else if (strcmp(cmd, "newline") == 0)
   {
-    if (!insertNewLine(te))
+    if (!doNewLine(te, h))
       printf("Out of memory!!\n");
   }
 
@@ -279,13 +285,14 @@ int handleCommand(TextEditor *te, const char *cmd)
   {
     if (sscanf(cmd + 7, "%d %c", &n, &extra) != 1)
       printf("Usage: Delete <num>\n");
-    else if (!deleteCharacters(te, n))
+    else if (!doDelete(te, h, n))
       printf("Cannot delete %d. Characters before cursor: %d\n", n, te->cursorPos);
   }
 
   else if (strcmp(cmd, "deleteline") == 0)
   {
-    deleteLine(te);
+    if (!doDeleteLine(te, h))
+      printf("Out of memory!!\n");
   }
 
   else if (!strcmp(cmd, "left"))
@@ -323,10 +330,67 @@ int handleCommand(TextEditor *te, const char *cmd)
     return 0;
   }
 
-  else if (strcmp(cmd, "undo") == 0) {
-        if (!undo(ed, h)) printf("Nothing to undo, or out of memory\n");
-    } else if (strcmp(cmd, "redo") == 0) {
-        if (!redo(ed, h)) printf("Nothing to redo, or out of memory\n");
+  else if (strcmp(cmd, "undo") == 0)
+  {
+    if (!undo(te, h))
+      printf("Nothing to undo, or out of memory\n");
+  }
+
+  else if (strcmp(cmd, "redo") == 0)
+  {
+    if (!redo(te, h))
+      printf("Nothing to redo, or out of memory\n");
+  }
+
+  else if (!strcmp(cmd, "copy"))
+  {
+    if (!copyLine(te))
+      printf("Out of memory!!\n");
+  }
+
+  else if (!strcmp(cmd, "cut"))
+  {
+    if (!copyLine(te) || !doDeleteLine(te, h))
+      printf("Out of memory!!\n");
+  }
+
+  else if (!strcmp(cmd, "paste"))
+  {
+    if (!pasteText(te, h))
+      printf("Clipboard is empty, or out of memory\n");
+  }
+
+  else if (strncmp(cmd, "find ", 5) == 0)
+  {
+    if (findText(te, cmd + 5) == 0)
+      printf("No matches found\n");
+  }
+
+  else if (strncmp(cmd, "replace ", 8) == 0)
+  {
+    /* Expected form: replace "old" "new" */
+    char args[256];
+    snprintf(args, sizeof args, "%s", cmd + 8);
+
+    char *oldEnd = args[0] == '"' ? strchr(args + 1, '"') : NULL;
+    char *newEnd = NULL;
+
+    if (oldEnd && oldEnd > args + 1 && strncmp(oldEnd + 1, " \"", 2) == 0)
+      newEnd = strchr(oldEnd + 3, '"');
+
+    if (!newEnd || newEnd[1] != '\0')
+      printf("Usage: replace \"old\" \"new\"\n");
+    else
+    {
+      *oldEnd = *newEnd = '\0';
+      int count = replaceText(te, h, args + 1, oldEnd + 3);
+
+      if (count < 0)
+        printf("Out of memory!!\n");
+      else
+        printf("Replaced %d occurrence(s)\n", count);
+    }
+  }
 
   else
   {
@@ -366,5 +430,101 @@ void printMenu(void)
          "  insert <text>   newline\n"
          "  delete <num>    deleteline\n"
          "  left  right  up  down\n"
+         "  undo  redo\n"
+         "  copy  cut  paste\n"
+         "  find <text>     replace \"old\" \"new\"\n"
          "  print  help  exit\n");
+}
+
+int copyLine(const TextEditor *te)
+{
+  char *copy = malloc(strlen(te->cursor->text) + 1);
+  if (!copy)
+    return 0;
+
+  strcpy(copy, te->cursor->text);
+  free(clipboard);
+  clipboard = copy;
+  return 1;
+}
+
+int pasteText(TextEditor *te, History *h)
+{
+  if (!clipboard || *clipboard == '\0')
+    return 0;
+
+  return doInsert(te, h, clipboard);
+}
+
+int findText(const TextEditor *te, const char *word)
+{
+  char key[256];
+  size_t len = strlen(word);
+  int line = 1, count = 0;
+
+  /* Remove the surrounding quotes, if given */
+  if (len >= 2 && word[0] == '"' && word[len - 1] == '"')
+    snprintf(key, sizeof key, "%.*s", (int)(len - 2), word + 1);
+  else
+    snprintf(key, sizeof key, "%s", word);
+
+  if (*key == '\0')
+    return 0;
+
+  for (Node *n = te->head; n; n = n->next, line++)
+  {
+    for (char *p = strstr(n->text, key); p; p = strstr(p + 1, key))
+    {
+      printf("Found at Line %d, Column %d\n", line, (int)(p - n->text));
+      count++;
+    }
+  }
+
+  return count;
+}
+
+int replaceText(TextEditor *te, History *h, const char *oldText, const char *newText)
+{
+  Node *savedNode = te->cursor;
+  int savedLine = te->cursorLine;
+  int savedPos = te->cursorPos;
+
+  int oldLen = strlen(oldText);
+  int newLen = strlen(newText);
+  int first = h->undo.size;
+  int line = 1, count = 0, ok = 1;
+
+  if (oldLen == 0)
+    return 0;
+
+  for (Node *n = te->head; n && ok; n = n->next, line++)
+  {
+    int offset = 0;
+    char *p;
+
+    while (ok && (p = strstr(n->text + offset, oldText)) != NULL)
+    {
+      int col = p - n->text;
+
+      te->cursor = n;
+      te->cursorLine = line;
+      te->cursorPos = col + oldLen;
+
+      ok = doDelete(te, h, oldLen) && doInsert(te, h, newText);
+
+      offset = col + newLen; /* Skip the new text */
+      count++;
+    }
+  }
+
+  /* One undo should revert the whole replace */
+  for (int i = first + 1; i < h->undo.size; i++)
+    h->undo.items[i].joined = 1;
+
+  te->cursor = savedNode;
+  te->cursorLine = savedLine;
+  te->cursorPos = savedPos;
+  fixCol(te);
+
+  return ok ? count : -1;
 }

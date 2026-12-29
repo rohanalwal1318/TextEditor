@@ -36,6 +36,7 @@ static int prepare(History *h, Action *a, Type type, const TextEditor *ed,
   a->type = type;
   a->line = ed->cursorLine;
   a->pos = pos;
+  a->joined = 0;
   return 1;
 }
 
@@ -194,12 +195,24 @@ static int transfer(TextEditor *ed, Stack *from, Stack *to,
 
 int undo(TextEditor *ed, History *h)
 {
-  return transfer(ed, &h->undo, &h->redo, reverse);
+  int joined;
+  do
+  {
+    if (!transfer(ed, &h->undo, &h->redo, reverse))
+      return 0;
+    joined = h->redo.items[h->redo.size - 1].joined;
+  } while (joined);
+  return 1;
 }
 
 int redo(TextEditor *ed, History *h)
 {
-  return transfer(ed, &h->redo, &h->undo, repeat);
+  do
+  {
+    if (!transfer(ed, &h->redo, &h->undo, repeat))
+      return 0;
+  } while (h->redo.size > 0 && h->redo.items[h->redo.size - 1].joined);
+  return 1;
 }
 
 void freeHistory(History *h)

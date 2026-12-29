@@ -8,6 +8,7 @@ typedef struct {
     Type type;
     char *text;      // text that was added or removed
     int line, pos;   // where it happened
+    int joined;      // 1 = undo/redo together with the action before it
 } Action;
 
 typedef struct {
@@ -15,7 +16,7 @@ typedef struct {
     int size, capacity;
 } Stack;
 
-typedef struct { Stack undo, redo; } History;
+typedef struct History { Stack undo, redo; } History;
 
 // Edits that are remembered
 int doInsert(TextEditor *ed, History *h, const char *str);
